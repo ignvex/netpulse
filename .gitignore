@@ -1,0 +1,18 @@
+# Build & release artifacts
+/release/
+/netpulse
+
+# Generated frontend bundle embedded at build time
+/internal/ui/dist/*
+!/internal/ui/dist/.gitkeep
+
+# Frontend dependencies
+/web/node_modules/
+/.pnpm-store/
+
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
