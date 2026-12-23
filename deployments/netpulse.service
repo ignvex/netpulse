@@ -1,0 +1,52 @@
+[Unit]
+Description=NetPulse Stateless Network & Protocol Diagnostic Console
+Documentation=https://net.ignvex.cc
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/
+ExecStart=/usr/local/bin/netpulse
+Restart=on-failure
+RestartSec=2s
+
+# Runtime & Go GC aggressive reclamation bounds (target RSS 12~20MB)
+Environment="LISTEN_ADDR=127.0.0.1:9001"
+Environment="LOG_LEVEL=WARN"
+Environment="GOMEMLIMIT=40MiB"
+Environment="GOGC=50"
+
+# Cgroup v2 memory guardrails
+MemoryHigh=48M
+MemoryMax=64M
+MemorySwapMax=0
+
+# Zero local log files: stderr only -> systemd-journald
+StandardOutput=null
+StandardError=journal
+SyslogIdentifier=netpulse
+
+# Systemd sandbox & privilege isolation
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHostname=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

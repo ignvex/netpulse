@@ -1,0 +1,49 @@
+# ==============================================================================
+# NetPulse (net.ignvex.cc) — Caddy v2 Reverse Proxy Integration Snippet
+# Upstream: 127.0.0.1:9001 (Loopback only, zero public port exposure)
+# ==============================================================================
+
+net.ignvex.cc {
+	encode zstd gzip
+
+	# Security hardening at edge
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:9001 {
+		# Pass verified visitor endpoint & edge TLS/HTTP negotiation metadata to NetPulse.
+		# Note: If Cloudflare/CDN sits in front of Caddy and trusted_proxies is configured
+		# in global options, replace {http.request.remote.host} with {client_ip}.
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Client-Port {http.request.remote.port}
+		header_up X-HTTP-Proto {http.request.proto}
+		header_up X-TLS-Version {http.request.tls.version}
+		header_up X-TLS-Cipher {http.request.tls.cipher_suite}
+
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 6s
+			keepalive 30s
+			keepalive_idle_conns 8
+		}
+	}
+
+	# Zero-disk inline fallback during brief 1~2s systemd restart windows
+	handle_errors 502 503 504 {
+		header Cache-Control "no-store"
+		header Retry-After "2"
+
+		@api path /api/*
+		handle @api {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"ok":false,"error":{"code":"UPSTREAM_RESTARTING","message":"NetPulse service is reloading; please retry in 2 seconds"}}` 503
+		}
+
+		handle {
+			header Content-Type "text/html; charset=utf-8"
+			respond `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2"><title>503 — NetPulse</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF9F5;color:#1F1E1D;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px}.card{max-width:420px;background:#FFFEFA;border:1px solid #DCD8CE;border-radius:6px;overflow:hidden}.bar{background:#0047AB;color:#FAF9F5;padding:10px 18px;font:700 12px/1.4 monospace}.box{padding:20px}p{margin:0;color:#4E4B46;font-size:14px;line-height:1.6}@media(prefers-color-scheme:dark){body{background:#161513;color:#F2EFE8}.card{background:#22211E;border-color:#35332E}p{color:#C2BDB3}}</style></head><body><main class="card"><div class="bar">503</div><div class="box"><p>服务正在重启，2 秒后自动刷新。</p></div></main></body></html>` 503
+		}
+	}
+}
