@@ -34,9 +34,9 @@ export function applyTheme(mode: ThemeMode): void {
 function themeLabel(mode: ThemeMode): string {
   switch (mode) {
     case 'light':
-      return '暖纸浅色';
+      return '浅色';
     case 'dark':
-      return '炭纸深色';
+      return '深色';
     default:
       return '跟随系统';
   }
@@ -100,8 +100,8 @@ export function createHeader(initialTheme: ThemeMode): HeaderController {
       className: 'btn btn--sm',
       attrs: {
         type: 'button',
-        'aria-label': '切换纸质深浅主题',
-        title: '切换主题：跟随系统 / 暖纸浅色 / 炭纸深色',
+        'aria-label': '切换界面主题',
+        title: '切换主题：跟随系统 / 浅色 / 深色',
       },
     },
     [createIcon('theme'), themeText],

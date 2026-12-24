@@ -8,14 +8,15 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: var(--bg-canvas);
+  background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);
   border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
 }
 
 .topbar-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: var(--space-3) var(--space-5);
+  padding: 0.7rem var(--space-5);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,11 +51,11 @@
 }
 
 .brand-cell--terra {
-  background-color: var(--accent-terracotta);
+  background-color: var(--text-muted);
 }
 
 .brand-cell--green {
-  background-color: var(--accent-forest);
+  background-color: color-mix(in srgb, var(--accent-klein) 58%, white);
 }
 
 .brand-text {
@@ -63,7 +64,7 @@
 }
 
 .brand-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.01em;
@@ -106,13 +107,14 @@
 }
 
 .nav-tab--active {
-  background-color: var(--text-ink);
-  color: var(--bg-canvas);
+  background-color: var(--bg-card);
+  color: var(--accent-klein);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .nav-tab--active:hover {
-  background-color: var(--text-ink);
-  color: var(--bg-canvas);
+  background-color: var(--bg-card);
+  color: var(--accent-klein);
 }
 
 .topbar-actions {
@@ -194,7 +196,26 @@
 
 @media (max-width: 640px) {
   .topbar-inner {
-    padding: var(--space-3) var(--space-4);
+    padding: 0.65rem var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-domain {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
   }
 
   .nav-tabs {
@@ -205,11 +226,47 @@
 
   .nav-tab {
     flex: 1;
+    min-width: 0;
     text-align: center;
-    padding: 0.35rem 0.4rem;
+    padding: 0.42rem 0.25rem;
+    font-size: 0.76rem;
+  }
+
+  .topbar-actions .btn--workbench {
+    max-width: 7.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .main-container {
     padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar-inner {
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .brand {
+    gap: var(--space-2);
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
+  .brand-domain {
+    max-width: 8rem;
+  }
+
+  .topbar-actions {
+    gap: var(--space-1);
+  }
+
+  .topbar-actions .btn--workbench {
+    max-width: 5.4rem;
+    padding-inline: 0.45rem;
   }
 }

@@ -1,11 +1,19 @@
 /* Bento Card Architecture */
 .bento-card {
+  position: relative;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.bento-card:hover {
+  border-color: var(--border-emphasis);
+  box-shadow: var(--shadow-raised);
 }
 
 .card-strip {
@@ -15,7 +23,7 @@
   gap: var(--space-3);
   padding: 0.65rem var(--space-5);
   border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
 }
 
 .card-strip-left {
@@ -25,7 +33,7 @@
   min-width: 0;
 }
 
-/* Bold Swiss Color-Block Tag */
+/* HomeHub-style semantic status tags */
 .swiss-tag {
   display: inline-flex;
   align-items: center;
@@ -35,25 +43,35 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-on-accent);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
 
+.swiss-tag--klein,
+.swiss-tag--forest,
+.swiss-tag--amber,
+.swiss-tag--terracotta {
+  border: 1px solid currentColor;
+}
+
 .swiss-tag--klein {
-  background-color: var(--accent-klein);
+  background-color: var(--accent-klein-soft);
+  color: var(--accent-klein);
 }
 
 .swiss-tag--forest {
-  background-color: var(--accent-forest);
+  background-color: var(--accent-forest-soft);
+  color: var(--accent-forest);
 }
 
 .swiss-tag--amber {
-  background-color: var(--accent-amber);
+  background-color: var(--accent-amber-soft);
+  color: var(--accent-amber);
 }
 
 .swiss-tag--terracotta {
-  background-color: var(--accent-terracotta);
+  background-color: var(--accent-terracotta-soft);
+  color: var(--accent-terracotta);
 }
 
 .card-heading {
@@ -88,22 +106,34 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  min-height: 32px;
   padding: 0.42rem 0.8rem;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
   color: var(--text-ink);
   border-radius: var(--radius-sm);
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
 .btn:hover:not(:disabled) {
   background-color: var(--bg-hover);
   border-color: var(--text-secondary);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.chip:focus-visible,
+.drawer-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -112,15 +142,15 @@
 }
 
 .btn--primary {
-  background-color: var(--text-ink);
-  border-color: var(--text-ink);
-  color: var(--bg-canvas);
+  background-color: var(--accent-klein);
+  border-color: var(--accent-klein);
+  color: var(--text-on-accent);
 }
 
 .btn--primary:hover:not(:disabled) {
-  opacity: 0.88;
-  background-color: var(--text-ink);
-  border-color: var(--text-ink);
+  background-color: var(--accent-klein);
+  border-color: var(--accent-klein);
+  filter: brightness(0.96);
 }
 
 .btn--workbench {
@@ -190,9 +220,10 @@
 
 /* Echo Fingerprint Hero Block */
 .ip-hero {
-  background-color: var(--accent-klein);
-  color: var(--text-on-accent);
-  padding: var(--space-4) var(--space-5);
+  background-color: var(--accent-klein-soft);
+  color: var(--text-ink);
+  padding: var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--accent-klein) 22%, var(--border-subtle));
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
@@ -220,8 +251,10 @@
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0.12rem 0.48rem;
-  border: 1px solid rgba(250, 249, 245, 0.45);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--accent-klein) 28%, var(--border-subtle));
+  border-radius: 999px;
+  color: var(--accent-klein);
+  background-color: var(--bg-card);
 }
 
 .ip-hero-value {
@@ -229,6 +262,7 @@
   font-size: clamp(1.25rem, 2.4vw, 1.8rem);
   font-weight: 700;
   line-height: 1.2;
+  color: var(--accent-klein);
   word-break: break-all;
 }
 
@@ -336,7 +370,8 @@
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 0.5rem 0.6rem;
+  padding: 0.6rem 0.65rem;
+  min-width: 0;
 }
 
 .stat-tile--highlight {
@@ -380,11 +415,12 @@
 
 .rtt-bar {
   fill: var(--accent-forest);
-  opacity: 0.28;
+  opacity: 0.22;
+  transition: opacity 160ms ease;
 }
 
 .rtt-bar--latest {
-  opacity: 0.65;
+  opacity: 0.78;
 }
 
 .rtt-line {
@@ -439,7 +475,7 @@
   padding: 0 0.65rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
   color: var(--text-ink);
   font-family: var(--font-mono);
   font-size: 0.84rem;
@@ -475,7 +511,7 @@
 .chip {
   appearance: none;
   border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.73rem;
@@ -534,9 +570,9 @@
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.08rem 0.4rem;
-  border-radius: 2px;
-  background-color: var(--accent-amber);
-  color: var(--text-on-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-klein-soft);
+  color: var(--accent-klein);
   flex-shrink: 0;
 }
 
@@ -641,6 +677,19 @@
   50% { opacity: 1; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+
+  .bento-card,
+  .btn,
+  .nav-tab,
+  .rtt-bar {
+    transition: none;
+  }
+}
+
 .state-msg {
   padding: var(--space-4);
   border-radius: var(--radius-sm);
@@ -659,7 +708,7 @@
   text-align: left;
 }
 
-/* Custom Swiss-Paper 404 View */
+/* Custom 404 View */
 .notfound-card {
   max-width: 640px;
   margin: var(--space-8) auto;
