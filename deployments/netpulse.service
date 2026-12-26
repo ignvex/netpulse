@@ -1,15 +1,30 @@
 [Unit]
-Description=NetPulse Stateless Network & Protocol Diagnostic Console
-Documentation=https://net.ignvex.cc
+Description=NetPulse Stateless Network & Protocol Diagnostic Console (np)
+Documentation=https://github.com/ignvex/netpulse
 After=network-online.target
 Wants=network-online.target
+
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 Type=simple
 WorkingDirectory=/
-ExecStart=/usr/local/bin/netpulse
+
+# Dynamically allocate unprivileged UID; mask /root with empty read-only tmpfs
+# and bind-mount only the static binary into /run/netpulse.
+DynamicUser=yes
+RuntimeDirectory=netpulse
+RuntimeDirectoryMode=0755
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/root/netpulse/netpulse:/run/netpulse/netpulse
+
+ExecStart=/run/netpulse/netpulse
 Restart=on-failure
 RestartSec=2s
+TimeoutStopSec=15s
+KillSignal=SIGTERM
 
 # Runtime & Go GC aggressive reclamation bounds (target RSS 12~20MB)
 Environment="LISTEN_ADDR=127.0.0.1:9001"
@@ -21,6 +36,9 @@ Environment="GOGC=50"
 MemoryHigh=48M
 MemoryMax=64M
 MemorySwapMax=0
+TasksMax=64
+LimitNOFILE=2048
+OOMPolicy=stop
 
 # Zero local log files: stderr only -> systemd-journald
 StandardOutput=null
@@ -28,10 +46,7 @@ StandardError=journal
 SyslogIdentifier=netpulse
 
 # Systemd sandbox & privilege isolation
-DynamicUser=yes
 NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectHostname=yes
